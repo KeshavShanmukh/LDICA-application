@@ -12,6 +12,14 @@ def test_enterprise_subdirectories_present():
     assert (ROOT / 'app' / 'manuals').exists()
     assert (ROOT / 'tests').exists()
 
+def test_app_registers_all_route_blueprints(app):
+    expected_blueprints = {
+        'academic', 'analytics', 'assessments', 'auth', 'community', 'curriculum',
+        'dashboard', 'engineering', 'graph', 'lab', 'learning', 'main', 'mastery',
+        'media', 'planner', 'practicals', 'practice', 'search', 'tools', 'tutor',
+    }
+    assert expected_blueprints <= app.blueprints.keys()
+
 def test_problem_bank_counts():
     from app.content.problem_bank.unit1_problems import SOLVED_PROBLEMS as P1
     from app.content.problem_bank.unit2_problems import SOLVED_PROBLEMS as P2
