@@ -611,6 +611,17 @@ def generate_ic_ripple_counters_code() -> str:
         "            return 9",
         "        self.count = (self.count + 1) % 10",
         "        return self.count",
+        "",
+        "class IC7493BinaryCounter:",
+        "    def __init__(self):",
+        "        self.count = 0",
+        "",
+        "    def clock_pulse(self, r0_1: int = 0, r0_2: int = 0) -> int:",
+        "        if r0_1 and r0_2:",
+        "            self.count = 0",
+        "            return 0",
+        "        self.count = (self.count + 1) & 0xF",
+        "        return self.count",
     ]
     for k in range(1, 110):
         lines.extend([
