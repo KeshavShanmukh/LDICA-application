@@ -110,10 +110,12 @@ def load_user(user_id):
     return db.session.get(User, int(user_id))
 
 def seed_catalog():
+    existing_slugs = {
+        slug for (slug,) in db.session.query(Topic.slug).all()
+    }
     for unit in UNITS:
         for topic in unit["topics"]:
-            existing = Topic.query.filter_by(slug=topic["slug"]).first()
-            if not existing:
+            if topic["slug"] not in existing_slugs:
                 db.session.add(Topic(
                     slug=topic["slug"], title=topic["title"],
                     unit_number=unit["number"], unit_title=unit["title"],
@@ -122,6 +124,7 @@ def seed_catalog():
                     applications=topic.get("applications", []),
                     source_note=topic.get("source_note", "Syllabus topic; verify detailed derivation against the supplied unit notes.")
                 ))
+                existing_slugs.add(topic["slug"])
     db.session.commit()
 
 
