@@ -21,8 +21,8 @@ class Resistor:
 
     @property
     def conductance(self) -> float:
-        if self.resistance <= 0:
-            raise ValueError("Resistance must be positive")
+        if not math.isfinite(self.resistance) or self.resistance <= 0:
+            raise ValueError("Resistance must be finite and positive")
         return 1.0 / self.resistance
 
 @dataclass
@@ -52,13 +52,19 @@ class MNASolver:
         self.current_sources: list[CurrentSource] = []
 
     def add_resistor(self, name: str, n1: int, n2: int, resistance: float):
+        if not math.isfinite(resistance) or resistance <= 0:
+            raise ValueError("Resistance must be finite and positive")
         self.resistors.append(Resistor(name, n1, n2, resistance))
 
     def add_voltage_source(self, name: str, n_pos: int, n_neg: int, voltage: float):
+        if not math.isfinite(voltage):
+            raise ValueError("Voltage must be finite")
         idx = len(self.voltage_sources)
         self.voltage_sources.append(VoltageSource(name, n_pos, n_neg, voltage, idx))
 
     def add_current_source(self, name: str, n_pos: int, n_neg: int, current: float):
+        if not math.isfinite(current):
+            raise ValueError("Current must be finite")
         self.current_sources.append(CurrentSource(name, n_pos, n_neg, current))
 
     def stamp_matrix(self) -> tuple[list[list[float]], list[float]]:
