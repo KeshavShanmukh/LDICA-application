@@ -99,6 +99,8 @@ class MNASolver:
     def solve_dc(self) -> list[float]:
         a, z = self.stamp_matrix()
         dim = len(z)
+        matrix_scale = max((abs(value) for row in a for value in row), default=0.0)
+        pivot_tolerance = matrix_scale * 1e-12
         for i in range(dim):
             pivot = a[i][i]
             max_row = i
@@ -106,7 +108,7 @@ class MNASolver:
                 if abs(a[k][i]) > abs(pivot):
                     pivot = a[k][i]
                     max_row = k
-            if abs(pivot) < 1e-12:
+            if abs(pivot) <= pivot_tolerance:
                 raise ZeroDivisionError(f"Singular matrix encountered at node index {i}")
             if max_row != i:
                 a[i], a[max_row] = a[max_row], a[i]
@@ -116,7 +118,7 @@ class MNASolver:
                 a[i][j] *= inv_pivot
             z[i] *= inv_pivot
             for k in range(dim):
-                if k != i and abs(a[k][i]) > 1e-12:
+                if k != i and a[k][i] != 0.0:
                     factor = a[k][i]
                     for j in range(i, dim):
                         a[k][j] -= factor * a[i][j]
