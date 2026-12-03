@@ -73,7 +73,12 @@ def index():
 
 @lab_bp.post("/simulate")
 def simulate_api():
-    payload = request.get_json(silent=True) or request.form.to_dict()
+    if request.is_json:
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return jsonify({"ok": False, "error": "Expected a JSON object."}), 400
+    else:
+        payload = request.form.to_dict()
     try:
         return jsonify({"ok": True, "result": simulate(payload)})
     except ValueError as exc:
