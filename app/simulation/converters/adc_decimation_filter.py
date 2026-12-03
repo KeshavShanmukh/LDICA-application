@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 def sinc_decimation_filter(bitstream: list[int], decimation_factor_m: int) -> list[float]:
+    if isinstance(decimation_factor_m, bool) or not isinstance(decimation_factor_m, int) or decimation_factor_m <= 0:
+        raise ValueError("decimation_factor_m must be a positive integer")
     decimated = []
     for i in range(0, len(bitstream), decimation_factor_m):
         chunk = bitstream[i:i + decimation_factor_m]
