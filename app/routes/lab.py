@@ -15,6 +15,13 @@ def _number(payload, name, default, minimum, maximum):
     return value
 
 
+def _integer(payload, name, default, minimum, maximum):
+    value = _number(payload, name, default, minimum, maximum)
+    if not value.is_integer():
+        raise ValueError(f"{name.replace('_', ' ').title()} must be a whole number.")
+    return int(value)
+
+
 def simulate(payload):
     """Return transparent teaching-model results; this is not SPICE simulation."""
     mode = str(payload.get("mode", "opamp"))
@@ -42,7 +49,7 @@ def simulate(payload):
                 "equation": "TH ≈ 0.693(RA + RB)C; TL ≈ 0.693 RB C",
                 "interpretation": "Classic 555 astable approximation; real IC thresholds and component tolerances affect measured values."}
     if mode == "adc":
-        bits = int(_number(payload, "bits", 8, 1, 16))
+        bits = _integer(payload, "bits", 8, 1, 16)
         reference = _number(payload, "reference_v", 5, 0.001, 1000)
         vin = _number(payload, "vin", 2.4, 0, reference)
         levels = 2 ** bits
@@ -56,8 +63,8 @@ def simulate(payload):
                 "interpretation": "This uses a floor-code teaching convention; practical ADC transfer functions vary by architecture."}
     if mode == "logic":
         gate = str(payload.get("gate", "AND")).upper()
-        a = int(_number(payload, "a", 1, 0, 1))
-        b = int(_number(payload, "b", 0, 0, 1))
+        a = _integer(payload, "a", 1, 0, 1)
+        b = _integer(payload, "b", 0, 0, 1)
         operations = {"AND": a & b, "OR": a | b, "XOR": a ^ b, "NAND": 1 - (a & b), "NOR": 1 - (a | b), "XNOR": 1 - (a ^ b)}
         if gate not in operations:
             raise ValueError("Choose AND, OR, XOR, NAND, NOR, or XNOR.")
