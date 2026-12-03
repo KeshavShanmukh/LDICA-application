@@ -3,7 +3,7 @@
 These helpers implement standard idealised relationships. Always check the
 actual circuit topology, device limits, and convention stated in the lesson.
 """
-from math import log2, pi
+from math import isfinite, log2, pi
 
 
 class CalculatorInputError(ValueError):
@@ -20,31 +20,37 @@ def _positive(name, value):
     return number
 
 
+def _finite_result(name, value):
+    if not isfinite(value):
+        raise CalculatorInputError(f"{name} is outside the supported numeric range.")
+    return value
+
+
 def inverting_gain(rf_ohms, rin_ohms, vin_volts=None):
     rf = _positive("Feedback resistance", rf_ohms)
     rin = _positive("Input resistance", rin_ohms)
-    gain = -rf / rin
+    gain = _finite_result("Calculated gain", -rf / rin)
     result = {"gain": gain, "equation": "Av = -Rf / Rin"}
     if vin_volts is not None:
         try:
             vin = float(vin_volts)
         except (TypeError, ValueError) as exc:
             raise CalculatorInputError("Input voltage must be a number.") from exc
-        result["output_voltage"] = gain * vin
+        result["output_voltage"] = _finite_result("Calculated output voltage", gain * vin)
     return result
 
 
 def non_inverting_gain(rf_ohms, rg_ohms, vin_volts=None):
     rf = _positive("Feedback resistance", rf_ohms)
     rg = _positive("Resistance to ground", rg_ohms)
-    gain = 1 + rf / rg
+    gain = _finite_result("Calculated gain", 1 + rf / rg)
     result = {"gain": gain, "equation": "Av = 1 + Rf / Rg"}
     if vin_volts is not None:
         try:
             vin = float(vin_volts)
         except (TypeError, ValueError) as exc:
             raise CalculatorInputError("Input voltage must be a number.") from exc
-        result["output_voltage"] = gain * vin
+        result["output_voltage"] = _finite_result("Calculated output voltage", gain * vin)
     return result
 
 
