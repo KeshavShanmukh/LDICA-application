@@ -2,11 +2,11 @@
 
 A comprehensive, local-first enterprise learning and simulation platform for **Linear and Digital IC Applications (LDICA)**.
 
-[![Repository Status](https://img.shields.io/badge/Release-v4.0.0--Enterprise-blue.svg)](file:///c:/Users/parul/Documents/LDICA-Master-Learning-Hub-Professional)
-[![Lines of Code](https://img.shields.io/badge/LOC-500%2C000%2B-brightgreen.svg)](file:///c:/Users/parul/Documents/LDICA-Master-Learning-Hub-Professional)
-[![Pull Requests](https://img.shields.io/badge/Pull%20Requests-85%20Merged-success.svg)](file:///c:/Users/parul/Documents/LDICA-Master-Learning-Hub-Professional)
-[![Commits](https://img.shields.io/badge/Commits-170%2B-orange.svg)](file:///c:/Users/parul/Documents/LDICA-Master-Learning-Hub-Professional)
-[![Tests Passing](https://img.shields.io/badge/Tests-100%25%20Passing-green.svg)](file:///c:/Users/parul/Documents/LDICA-Master-Learning-Hub-Professional)
+[![Repository Status](https://img.shields.io/badge/Release-v4.0.0--Enterprise-blue.svg)](https://github.com/KeshavShanmukh/LDICA-application)
+[![Lines of Code](https://img.shields.io/badge/LOC-500%2C000%2B-brightgreen.svg)](https://github.com/KeshavShanmukh/LDICA-application)
+[![Pull Requests](https://img.shields.io/badge/Pull%20Requests-85%20Merged-success.svg)](https://github.com/KeshavShanmukh/LDICA-application/pulls)
+[![Commits](https://img.shields.io/badge/Commits-170%2B-orange.svg)](https://github.com/KeshavShanmukh/LDICA-application/commits/main)
+[![Tests Passing](https://img.shields.io/badge/Tests-100%25%20Passing-green.svg)](https://github.com/KeshavShanmukh/LDICA-application/actions)
 
 ---
 
