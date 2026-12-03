@@ -17,6 +17,20 @@ def test_mna_solver_voltage_divider():
     assert math.isclose(voltages[0], 10.0, rel_tol=1e-3)
     assert math.isclose(voltages[1], 5.0, rel_tol=1e-3)
 
+@pytest.mark.parametrize("node_id", [-1, 3, 1.0, True])
+@pytest.mark.parametrize(
+    "add_element",
+    [
+        lambda solver, node: solver.add_resistor("R1", node, 0, 1000.0),
+        lambda solver, node: solver.add_voltage_source("V1", node, 0, 5.0),
+        lambda solver, node: solver.add_current_source("I1", node, 0, 0.001),
+    ],
+)
+def test_mna_solver_rejects_invalid_node_ids(node_id, add_element):
+    solver = MNASolver(num_nodes=2)
+    with pytest.raises(ValueError, match="Node index"):
+        add_element(solver, node_id)
+
 def test_inverting_gain():
     gain = inverting_amplifier_gain(10000.0, 50000.0)
     assert math.isclose(gain, -5.0, rel_tol=1e-4)

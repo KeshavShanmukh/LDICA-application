@@ -51,14 +51,25 @@ class MNASolver:
         self.voltage_sources: list[VoltageSource] = []
         self.current_sources: list[CurrentSource] = []
 
+    def _validate_node(self, node: int) -> None:
+        if (not isinstance(node, int) or isinstance(node, bool)
+                or not 0 <= node <= self.num_nodes):
+            raise ValueError(f"Node index must be an integer between 0 and {self.num_nodes}")
+
     def add_resistor(self, name: str, n1: int, n2: int, resistance: float):
+        self._validate_node(n1)
+        self._validate_node(n2)
         self.resistors.append(Resistor(name, n1, n2, resistance))
 
     def add_voltage_source(self, name: str, n_pos: int, n_neg: int, voltage: float):
+        self._validate_node(n_pos)
+        self._validate_node(n_neg)
         idx = len(self.voltage_sources)
         self.voltage_sources.append(VoltageSource(name, n_pos, n_neg, voltage, idx))
 
     def add_current_source(self, name: str, n_pos: int, n_neg: int, current: float):
+        self._validate_node(n_pos)
+        self._validate_node(n_neg)
         self.current_sources.append(CurrentSource(name, n_pos, n_neg, current))
 
     def stamp_matrix(self) -> tuple[list[list[float]], list[float]]:
