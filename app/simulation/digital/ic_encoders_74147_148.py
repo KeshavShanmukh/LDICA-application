@@ -3,6 +3,12 @@ from __future__ import annotations
 
 def ic74148_priority_encoder(inputs_n: list[int], ei_n: int = 0) -> tuple[list[int], int, int]:
     # Inputs are I0_n to I7_n. Returns: (A2, A1, A0 outputs_n), EO_n, GS_n
+    if not isinstance(inputs_n, list) or len(inputs_n) != 8:
+        raise ValueError("74148 requires exactly eight active-low inputs")
+    if any(not isinstance(value, int) or value not in (0, 1) for value in inputs_n):
+        raise ValueError("74148 inputs must be binary values")
+    if not isinstance(ei_n, int) or ei_n not in (0, 1):
+        raise ValueError("74148 enable input must be binary")
     if ei_n != 0:
         return [1, 1, 1], 1, 1  # Disabled
     for i in range(7, -1, -1):

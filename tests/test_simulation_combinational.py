@@ -7,6 +7,7 @@ from app.simulation.digital.ic_mux_74151_153 import ic74151_mux
 from app.simulation.digital.ic_adder_7483 import ic7483_4bit_adder
 from app.simulation.digital.ic_comparator_7485 import ic7485_comparator
 from app.simulation.digital.ic_alu_74181 import ic74181_alu
+from app.simulation.digital.ic_encoders_74147_148 import ic74148_priority_encoder
 
 def test_7400_truth_table():
     assert ic7400_nand(0, 0) == 1
@@ -18,6 +19,32 @@ def test_74138_decoder_enabled():
     out_n = ic74138_decoder(1, 0, 0, g1=1, g2a_n=0, g2b_n=0)
     assert out_n[1] == 0
     assert sum(out_n) == 7
+
+@pytest.mark.parametrize(
+    ("inputs_n", "ei_n", "expected"),
+    [
+        ([1, 1, 0, 1, 1, 1, 1, 1], 0, ([1, 0, 1], 1, 0)),
+        ([0, 1, 0, 1, 1, 1, 1, 1], 0, ([1, 0, 1], 1, 0)),
+        ([1] * 8, 0, ([1, 1, 1], 0, 1)),
+        ([0] * 8, 1, ([1, 1, 1], 1, 1)),
+    ],
+)
+def test_74148_priority_encoder_outputs(inputs_n, ei_n, expected):
+    assert ic74148_priority_encoder(inputs_n, ei_n) == expected
+
+@pytest.mark.parametrize(
+    ("inputs_n", "ei_n"),
+    [
+        (None, 0),
+        ([1] * 7, 0),
+        ([1] * 9, 0),
+        ([1, 1, 1, 1, 1, 1, 1, 2], 0),
+        ([1] * 8, 2),
+    ],
+)
+def test_74148_priority_encoder_rejects_invalid_inputs(inputs_n, ei_n):
+    with pytest.raises(ValueError):
+        ic74148_priority_encoder(inputs_n, ei_n)
 
 def test_combinational_ic_vector_row_1():
     """Verify 7483 4-bit addition and 7485 comparison for operand pair 1."""
