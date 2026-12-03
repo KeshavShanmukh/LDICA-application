@@ -10,6 +10,8 @@ from __future__ import annotations
 import os
 import sqlite3
 import sys
+import tempfile
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -43,19 +45,30 @@ def main() -> int:
         print("Destination must differ from the live database.", file=sys.stderr)
         return 2
     destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary_destination = None
     try:
-        with sqlite3.connect(f"file:{source}?mode=ro", uri=True) as src, sqlite3.connect(destination) as dst:
-            src.backup(dst)
-            result = dst.execute("PRAGMA integrity_check").fetchone()[0]
-            if result != "ok":
-                raise RuntimeError(f"SQLite integrity check failed: {result}")
+        descriptor, temporary_path = tempfile.mkstemp(
+            prefix=f".{destination.name}.",
+            suffix=".tmp",
+            dir=destination.parent,
+        )
+        temporary_destination = Path(temporary_path)
+        os.close(descriptor)
+        with closing(sqlite3.connect(f"file:{source}?mode=ro", uri=True)) as src:
+            with closing(sqlite3.connect(temporary_destination)) as dst:
+                src.backup(dst)
+                result = dst.execute("PRAGMA integrity_check").fetchone()[0]
+                if result != "ok":
+                    raise RuntimeError(f"SQLite integrity check failed: {result}")
+        os.replace(temporary_destination, destination)
         print(f"Backup created and verified: {destination}")
         return 0
     except Exception as exc:
-        try:
-            destination.unlink(missing_ok=True)
-        except OSError:
-            pass
+        if temporary_destination is not None:
+            try:
+                temporary_destination.unlink(missing_ok=True)
+            except OSError:
+                pass
         print(f"Backup failed: {exc}", file=sys.stderr)
         return 1
 
