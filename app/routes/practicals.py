@@ -47,7 +47,10 @@ def create():
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         instructions = request.form.get("instructions", "").strip()
-        unit_number = request.form.get("unit_number", type=int) or 0
+        try:
+            unit_number = int(request.form.get("unit_number", "0"))
+        except (TypeError, ValueError):
+            abort(400)
         due_raw = request.form.get("due_date", "").strip()
         if len(title) < 4 or len(title) > 160 or len(instructions) < 20 or len(instructions) > 12000:
             flash("Provide a title (4–160 characters) and instructions (20–12,000 characters).", "warning")
