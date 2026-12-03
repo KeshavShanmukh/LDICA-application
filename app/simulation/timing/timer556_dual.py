@@ -1,8 +1,16 @@
 """LM556 Dual Timer sequential delay and tone-burst generators."""
 from __future__ import annotations
+import math
 
 def dual_timer_sequential_delay(delay1_sec: float, delay2_sec: float) -> float:
-    return delay1_sec + delay2_sec
+    if not math.isfinite(delay1_sec) or delay1_sec < 0:
+        raise ValueError("delay1_sec must be finite and non-negative")
+    if not math.isfinite(delay2_sec) or delay2_sec < 0:
+        raise ValueError("delay2_sec must be finite and non-negative")
+    total_delay = delay1_sec + delay2_sec
+    if not math.isfinite(total_delay):
+        raise ValueError("Combined delay must be finite")
+    return total_delay
 
 def simulate_dual_timer_tone_burst_1(pulse_duration_ms: float, tone_freq_hz: float) -> dict[str, float]:
     """Simulate audio tone burst burst count for timing slot 1."""
