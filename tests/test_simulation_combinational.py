@@ -1,7 +1,14 @@
 """Pytest unit tests for 74xx combinational logic gates, decoders, MUXes, and ALUs."""
 from __future__ import annotations
 import pytest
-from app.simulation.digital.ic_gates_basic import ic7400_nand, ic7408_and, ic7486_xor
+from app.simulation.digital.ic_gates_basic import (
+    ic7400_nand,
+    ic7402_nor,
+    ic7404_not,
+    ic7408_and,
+    ic7432_or,
+    ic7486_xor,
+)
 from app.simulation.digital.ic_decoders_74138_139 import ic74138_decoder
 from app.simulation.digital.ic_mux_74151_153 import ic74151_mux
 from app.simulation.digital.ic_adder_7483 import ic7483_4bit_adder
@@ -13,6 +20,21 @@ def test_7400_truth_table():
     assert ic7400_nand(0, 1) == 1
     assert ic7400_nand(1, 0) == 1
     assert ic7400_nand(1, 1) == 0
+
+@pytest.mark.parametrize(
+    ("gate", "inputs"),
+    [
+        (ic7400_nand, (2, 0)),
+        (ic7402_nor, (0, -1)),
+        (ic7404_not, (0.5,)),
+        (ic7408_and, ("1", 0)),
+        (ic7432_or, (1, None)),
+        (ic7486_xor, (0, 2)),
+    ],
+)
+def test_basic_gates_reject_non_binary_inputs(gate, inputs):
+    with pytest.raises(ValueError, match="must be 0 or 1"):
+        gate(*inputs)
 
 def test_74138_decoder_enabled():
     out_n = ic74138_decoder(1, 0, 0, g1=1, g2a_n=0, g2b_n=0)

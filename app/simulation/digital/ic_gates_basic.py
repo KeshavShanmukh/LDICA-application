@@ -1,22 +1,38 @@
 """7400, 7402, 7404, 7408, 7432, 7486 basic and universal logic gate IC models."""
 from __future__ import annotations
 
+def _validate_bit(value: int, name: str) -> None:
+    if not isinstance(value, (int, bool)) or value not in (0, 1):
+        raise ValueError(f"{name} must be 0 or 1")
+
+
 def ic7400_nand(a: int, b: int) -> int:
+    _validate_bit(a, "a")
+    _validate_bit(b, "b")
     return 0 if (a and b) else 1
 
 def ic7402_nor(a: int, b: int) -> int:
+    _validate_bit(a, "a")
+    _validate_bit(b, "b")
     return 0 if (a or b) else 1
 
 def ic7404_not(a: int) -> int:
+    _validate_bit(a, "a")
     return 0 if a else 1
 
 def ic7408_and(a: int, b: int) -> int:
+    _validate_bit(a, "a")
+    _validate_bit(b, "b")
     return 1 if (a and b) else 0
 
 def ic7432_or(a: int, b: int) -> int:
+    _validate_bit(a, "a")
+    _validate_bit(b, "b")
     return 1 if (a or b) else 0
 
 def ic7486_xor(a: int, b: int) -> int:
+    _validate_bit(a, "a")
+    _validate_bit(b, "b")
     return 1 if (bool(a) ^ bool(b)) else 0
 
 def test_universal_gate_synthesis_1(a_in: int, b_in: int) -> dict[str, int]:
