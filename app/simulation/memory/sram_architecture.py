@@ -3,6 +3,10 @@ from __future__ import annotations
 
 class SRAMModule:
     def __init__(self, num_words: int = 1024, word_bits: int = 8):
+        if isinstance(num_words, bool) or not isinstance(num_words, int) or num_words <= 0:
+            raise ValueError("num_words must be a positive integer")
+        if isinstance(word_bits, bool) or not isinstance(word_bits, int) or word_bits <= 0:
+            raise ValueError("word_bits must be a positive integer")
         self.num_words = num_words
         self.word_bits = word_bits
         self.memory = [0] * num_words
