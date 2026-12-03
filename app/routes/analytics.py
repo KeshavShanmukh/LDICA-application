@@ -21,7 +21,8 @@ def _aware(value):
 
 def _snapshot(user_id):
     now = datetime.now(timezone.utc)
-    start = now - timedelta(days=27)
+    today = now.date()
+    start = datetime.combine(today - timedelta(days=27), datetime.min.time(), tzinfo=timezone.utc)
     responses = (MasteryResponse.query.filter_by(user_id=user_id)
                  .filter(MasteryResponse.created_at >= start)
                  .order_by(MasteryResponse.created_at.asc()).all())
@@ -33,8 +34,8 @@ def _snapshot(user_id):
     # Fixed 4-week buckets make the trend comparable even on quiet days.
     weeks = []
     for offset in (3, 2, 1, 0):
-        begin = (now - timedelta(days=(offset + 1) * 7)).date()
-        finish = (now - timedelta(days=offset * 7)).date()
+        begin = today - timedelta(days=(offset + 1) * 7 - 1)
+        finish = begin + timedelta(days=7)
         bucket = [r for r in responses if begin <= _aware(r.created_at).date() < finish]
         weeks.append({"label": begin.strftime("%d %b"), "attempts": len(bucket),
                       "accuracy": round(sum(r.is_correct for r in bucket) / len(bucket) * 100) if bucket else None})
