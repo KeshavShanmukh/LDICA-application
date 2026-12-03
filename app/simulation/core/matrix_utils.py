@@ -10,10 +10,7 @@ def matrix_multiply(a: list[list[float]], b: list[list[float]]) -> list[list[flo
     res = [[0.0 for _ in range(c2)] for _ in range(r1)]
     for i in range(r1):
         for j in range(c2):
-            s = 0.0
-            for k in range(c1):
-                s += a[i][k] * b[k][j]
-            res[i][j] = s
+            res[i][j] = math.fsum(a[i][k] * b[k][j] for k in range(c1))
     return res
 
 def vector_norm(v: list[float]) -> float:
