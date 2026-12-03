@@ -142,15 +142,18 @@ def generate_memory_expansion_code() -> str:
         "from __future__ import annotations",
         "",
         "def compute_chips_required_word_length(target_bits: int, chip_bits: int) -> int:",
-        "    return target_bits // chip_bits",
+        "    if target_bits < 0 or chip_bits <= 0:",
+        '        raise ValueError("target_bits must be non-negative and chip_bits must be positive")',
+        "    return (target_bits + chip_bits - 1) // chip_bits",
         "",
         "def compute_chips_required_capacity(target_words: int, chip_words: int) -> int:",
-        "    return target_words // chip_words",
+        "    if target_words < 0 or chip_words <= 0:",
+        '        raise ValueError("target_words must be non-negative and chip_words must be positive")',
+        "    return (target_words + chip_words - 1) // chip_words",
         "",
         "def address_decoder_lines(target_words: int, chip_words: int) -> int:",
-        "    import math",
-        "    num_chips = target_words // chip_words",
-        "    return int(math.log2(num_chips))",
+        "    num_chips = compute_chips_required_capacity(target_words, chip_words)",
+        "    return (num_chips - 1).bit_length() if num_chips else 0",
     ]
     for idx in range(1, 120):
         lines.extend([
