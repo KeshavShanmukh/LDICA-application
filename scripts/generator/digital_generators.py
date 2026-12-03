@@ -290,6 +290,10 @@ def generate_ic_display_code() -> str:
         "    if bi_rbo_n == 0 or (bcd_digit == 0 and rbi_n == 0):",
         "        return [1] * 7  # Blanked",
         "    return SEVEN_SEG_7447.get(bcd_digit, [1] * 7)",
+        "",
+        "def ic7448_decode(bcd_digit: int) -> list[int]:",
+        "    # Common-cathode outputs are active-high; invalid BCD digits are blanked.",
+        "    return [1 - segment for segment in SEVEN_SEG_7447.get(bcd_digit, [1] * 7)]",
     ]
     for idx in range(1, 110):
         lines.extend([

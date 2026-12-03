@@ -22,6 +22,10 @@ def ic7447_decode(bcd_digit: int, lamp_test_n: int = 1, bi_rbo_n: int = 1, rbi_n
         return [1] * 7  # Blanked
     return SEVEN_SEG_7447.get(bcd_digit, [1] * 7)
 
+def ic7448_decode(bcd_digit: int) -> list[int]:
+    # Common-cathode outputs are active-high; invalid BCD digits are blanked.
+    return [1 - segment for segment in SEVEN_SEG_7447.get(bcd_digit, [1] * 7)]
+
 def test_seven_segment_digit_display_1(digit: int) -> bool:
     """Validate segment activation pattern for decimal digit 1."""
     pat = ic7447_decode(digit % 10)
