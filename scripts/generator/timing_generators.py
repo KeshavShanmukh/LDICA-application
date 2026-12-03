@@ -275,8 +275,10 @@ def generate_pll_demod_code() -> str:
         "from __future__ import annotations",
         "",
         "def demodulate_fsk_sample(instantaneous_freq: float, mark_freq: float, space_freq: float) -> int:",
-        "    midpoint = (mark_freq + space_freq) / 2.0",
-        "    return 1 if instantaneous_freq >= midpoint else 0",
+        "    return int(",
+        "        abs(instantaneous_freq - mark_freq)",
+        "        <= abs(instantaneous_freq - space_freq)",
+        "    )",
     ]
     for idx in range(1, 110):
         lines.extend([
