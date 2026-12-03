@@ -37,8 +37,11 @@ def mock_landing():
 @login_required
 def mock_start():
     unit = request.form.get("unit", "all")
-    duration = request.form.get("duration", type=int) or 20
-    count = request.form.get("count", type=int) or 10
+    try:
+        duration = int(request.form.get("duration", "20"))
+        count = int(request.form.get("count", "10"))
+    except (TypeError, ValueError):
+        abort(400)
     if duration not in {10, 20, 30, 45, 60} or count not in {5, 10, 15, 20}:
         abort(400)
     pool = [q for q in QUESTIONS if unit == "all" or str(q["unit"]) == unit]
