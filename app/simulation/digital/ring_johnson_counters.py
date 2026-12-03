@@ -2,10 +2,18 @@
 from __future__ import annotations
 
 def next_ring_counter_state(q_bits: list[int]) -> list[int]:
+    if not q_bits:
+        raise ValueError("ring counter requires at least one bit")
+    if any(bit not in (0, 1) for bit in q_bits):
+        raise ValueError("ring counter state must contain only binary values")
     # Circular rotation of single '1'
     return [q_bits[-1]] + q_bits[:-1]
 
 def next_johnson_counter_state(q_bits: list[int]) -> list[int]:
+    if not q_bits:
+        raise ValueError("Johnson counter requires at least one bit")
+    if any(bit not in (0, 1) for bit in q_bits):
+        raise ValueError("Johnson counter state must contain only binary values")
     # Inverted feedback of MSB to LSB
     new_lsb = 1 - q_bits[-1]
     return [new_lsb] + q_bits[:-1]
