@@ -3,6 +3,7 @@
 The scheduler is deliberately deterministic and local-first. Ratings are learner
 self-reports, not proof of mastery; objective quiz evidence remains separate.
 """
+import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
@@ -29,9 +30,15 @@ def schedule_next_review(rating, repetitions=0, interval_days=0, ease_factor=2.5
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
         now = now.replace(tzinfo=timezone.utc)
-    repetitions = max(0, int(repetitions))
-    interval_days = max(0, int(interval_days))
-    ease_factor = min(3.0, max(1.3, float(ease_factor)))
+    for name, value in (("repetitions", repetitions), ("interval_days", interval_days)):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f"{name} must be a non-negative integer")
+    if isinstance(ease_factor, bool) or not isinstance(ease_factor, (int, float)):
+        raise ValueError("ease_factor must be a finite number")
+    ease_factor = float(ease_factor)
+    if not math.isfinite(ease_factor):
+        raise ValueError("ease_factor must be a finite number")
+    ease_factor = min(3.0, max(1.3, ease_factor))
 
     if rating == "again":
         repetitions, interval_days = 0, 1
