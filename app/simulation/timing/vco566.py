@@ -1,13 +1,20 @@
 """LM566 Voltage-Controlled Oscillator (VCO) mathematical model."""
 from __future__ import annotations
+import math
+
+def _validate_vco_parameters(vcc: float, r1: float, c1: float):
+    if any(not math.isfinite(value) or value <= 0 for value in (vcc, r1, c1)):
+        raise ValueError("vcc, r1, and c1 must be finite and positive")
 
 def vco566_output_frequency(vcc: float, vc: float, r1: float, c1: float) -> float:
-    if r1 <= 0 or c1 <= 0 or vcc <= 0:
-        raise ValueError("Circuit parameters must be positive")
+    _validate_vco_parameters(vcc, r1, c1)
+    if not math.isfinite(vc) or not 0 <= vc <= vcc:
+        raise ValueError("vc must be finite and between 0 and vcc")
     # Classical NE/SE566 equation: fo = 2*(Vcc - Vc) / (R1 * C1 * Vcc)
     return (2.0 * (vcc - vc)) / (r1 * c1 * vcc)
 
 def vco566_conversion_gain(vcc: float, r1: float, c1: float) -> float:
+    _validate_vco_parameters(vcc, r1, c1)
     # Ko = df_o / dVc in rad/s/V
     df_dvc = -2.0 / (r1 * c1 * vcc)
     return abs(2.0 * 3.14159265 * df_dvc)
