@@ -3,7 +3,17 @@ from __future__ import annotations
 import math
 
 def calculate_pwm_pulse_width(ra_ohm: float, c_farad: float, vcc: float, v_mod: float) -> float:
+    if not math.isfinite(ra_ohm) or ra_ohm <= 0:
+        raise ValueError("ra_ohm must be finite and positive")
+    if not math.isfinite(c_farad) or c_farad <= 0:
+        raise ValueError("c_farad must be finite and positive")
+    if not math.isfinite(vcc) or vcc <= 0:
+        raise ValueError("vcc must be finite and positive")
+    if not math.isfinite(v_mod) or not 0 <= v_mod < vcc:
+        raise ValueError("v_mod must be finite and between 0 and vcc")
     tau = ra_ohm * c_farad
+    if not math.isfinite(tau):
+        raise ValueError("ra_ohm and c_farad produce a non-finite time constant")
     ratio = max(1.0 - (v_mod / vcc), 1e-9)
     return -tau * math.log(ratio)
 
