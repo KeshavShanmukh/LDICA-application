@@ -7,6 +7,7 @@ from app.simulation.analog.opamp_models import compute_gain_bandwidth_rolloff, O
 from app.simulation.analog.linear_stages import inverting_amplifier_gain, non_inverting_amplifier_gain
 from app.simulation.analog.instrumentation_amp import instrumentation_amplifier_gain
 from app.simulation.analog.filters_butterworth import butterworth_sallen_key_lowpass, butterworth_transfer_magnitude
+from app.simulation.analog.filters_chebyshev_bessel import chebyshev_polynomial
 
 def test_mna_solver_voltage_divider():
     solver = MNASolver(num_nodes=2)
@@ -28,6 +29,10 @@ def test_non_inverting_gain():
 def test_instrumentation_gain():
     gain = instrumentation_amplifier_gain(50000.0, 1000.0, 10000.0, 10000.0)
     assert math.isclose(gain, 101.0, rel_tol=1e-4)
+
+def test_chebyshev_polynomial_negative_arguments():
+    assert math.isclose(chebyshev_polynomial(3, -2.0), -26.0)
+    assert math.isclose(chebyshev_polynomial(4, -2.0), 97.0)
 
 def test_analog_macromodel_verification_case_1():
     """Verify gain-bandwidth rolloff and linear stability for test case 1."""
