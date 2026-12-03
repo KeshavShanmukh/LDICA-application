@@ -8,8 +8,18 @@ def monostable_pulse_width(ra_ohm: float, c_farad: float) -> float:
     return 1.1 * ra_ohm * c_farad
 
 def monostable_charge_curve(ra_ohm: float, c_farad: float, vcc: float, t_sec: float) -> float:
+    if not math.isfinite(ra_ohm) or ra_ohm <= 0:
+        raise ValueError("ra_ohm must be finite and positive")
+    if not math.isfinite(c_farad) or c_farad <= 0:
+        raise ValueError("c_farad must be finite and positive")
+    if not math.isfinite(vcc) or vcc <= 0:
+        raise ValueError("vcc must be finite and positive")
+    if not math.isfinite(t_sec) or t_sec < 0:
+        raise ValueError("t_sec must be finite and non-negative")
     tau = ra_ohm * c_farad
-    return vcc * (1.0 - math.exp(-t_sec / tau)) if tau > 0 else 0.0
+    if not math.isfinite(tau):
+        raise ValueError("ra_ohm and c_farad produce a non-finite time constant")
+    return vcc * (1.0 - math.exp(-t_sec / tau))
 
 def design_monostable_pulse_generator_1(target_width_ms: float, c_target_uf: float) -> dict[str, float]:
     """Calculate timing resistor Ra for target pulse duration 1."""
