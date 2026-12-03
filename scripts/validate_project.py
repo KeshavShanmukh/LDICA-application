@@ -68,6 +68,31 @@ def check_routes_and_assets(templates: list[Path]) -> tuple[int, int]:
     return len(references), len(asset_paths)
 
 
+def check_questions(questions: list[dict]) -> None:
+    keys: set[str] = set()
+    for question in questions:
+        if not isinstance(question, dict):
+            raise ValueError("Question entries must be objects")
+        key = question.get("key")
+        if not isinstance(key, str) or not key.strip():
+            raise ValueError("Question keys must be non-empty strings")
+        if key in keys:
+            raise ValueError(f"Duplicate question key: {key}")
+        keys.add(key)
+
+        choices = question.get("choices")
+        answer = question.get("answer")
+        unit = question.get("unit")
+        if (not isinstance(choices, list)
+                or not choices
+                or any(not isinstance(choice, str) or not choice.strip() for choice in choices)
+                or type(answer) is not int
+                or not 0 <= answer < len(choices)):
+            raise ValueError(f"Invalid answer index or choices in question {key}")
+        if type(unit) is not int or unit not in range(1, 6):
+            raise ValueError(f"Invalid unit number in question {key}")
+
+
 def check_content() -> tuple[int, int, int]:
     namespace: dict = {}
     catalog_path = APP / "content" / "catalog.py"
@@ -91,16 +116,7 @@ def check_content() -> tuple[int, int, int]:
     question_path = APP / "content" / "mastery_questions.py"
     exec(compile(question_path.read_text(encoding="utf-8"), str(question_path), "exec"), question_ns)
     questions = question_ns["QUESTIONS"]
-    keys = [question["key"] for question in questions]
-    if len(keys) != len(set(keys)):
-        raise ValueError("Duplicate question keys found")
-    for question in questions:
-        choices = question.get("choices", [])
-        answer = question.get("answer")
-        if not choices or not isinstance(answer, int) or not 0 <= answer < len(choices):
-            raise ValueError(f"Invalid answer index or choices in question {question.get('key')}")
-        if question.get("unit") not in range(1, 6):
-            raise ValueError(f"Invalid unit number in question {question.get('key')}")
+    check_questions(questions)
     return len(units), len(topics), len(questions)
 
 
