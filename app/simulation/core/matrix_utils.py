@@ -17,7 +17,7 @@ def matrix_multiply(a: list[list[float]], b: list[list[float]]) -> list[list[flo
     return res
 
 def vector_norm(v: list[float]) -> float:
-    return math.sqrt(sum(x * x for x in v))
+    return math.hypot(*v)
 
 def compute_generalized_impedance_stage_1(omega: float, r_val: float, c_val: float, l_val: float) -> complex:
     """Compute complex impedance Z(j*omega) for RLC stage 1."""
