@@ -5,8 +5,8 @@ import math
 def chebyshev_polynomial(n: int, x: float) -> float:
     if abs(x) <= 1.0:
         return math.cos(n * math.acos(x))
-    else:
-        return math.cosh(n * math.acosh(x))
+    value = math.cosh(n * math.acosh(abs(x)))
+    return -value if x < 0 and n % 2 else value
 
 def chebyshev_magnitude(n: int, epsilon: float, f_hz: float, fc_hz: float) -> float:
     x = f_hz / fc_hz
