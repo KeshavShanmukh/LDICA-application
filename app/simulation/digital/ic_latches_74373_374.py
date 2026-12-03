@@ -1,6 +1,16 @@
 """74373 transparent latches and 74374 octal D-type registers."""
 from __future__ import annotations
 
+class IC74374Register:
+    def __init__(self):
+        self.q = 0
+
+    def clock_edge(self, d_in: int, oe_n: int = 0) -> int | None:
+        self.q = d_in & 0xFF
+        if oe_n != 0:
+            return None  # Hi-Z
+        return self.q
+
 class IC74373Latch:
     def __init__(self):
         self.internal_data = 0
