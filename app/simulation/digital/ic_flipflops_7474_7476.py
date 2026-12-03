@@ -17,6 +17,25 @@ class IC7474DFlipFlop:
         self.q = d
         return self.q, 1 - self.q
 
+class IC7476JKFlipFlop:
+    def __init__(self):
+        self.q = 0
+
+    def clock_edge(self, j: int, k: int, pre_n: int = 1, clr_n: int = 1) -> tuple[int, int]:
+        if pre_n == 0 and clr_n == 0:
+            return 1, 1  # Unstable state
+        if pre_n == 0:
+            self.q = 1
+        elif clr_n == 0:
+            self.q = 0
+        elif j == 1 and k == 1:
+            self.q = 1 - self.q
+        elif j == 1:
+            self.q = 1
+        elif k == 1:
+            self.q = 0
+        return self.q, 1 - self.q
+
 def test_7474_state_pipeline_1(d_seq: list[int]) -> list[int]:
     """Execute clock cycle pipeline for test vector 1."""
     ff = IC7474DFlipFlop()
