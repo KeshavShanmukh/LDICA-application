@@ -68,6 +68,17 @@ def check_routes_and_assets(templates: list[Path]) -> tuple[int, int]:
     return len(references), len(asset_paths)
 
 
+def check_question(question: dict) -> None:
+    choices = question.get("choices", [])
+    answer = question.get("answer")
+    key = question.get("key")
+    if not choices or type(answer) is not int or not 0 <= answer < len(choices):
+        raise ValueError(f"Invalid answer index or choices in question {key}")
+    unit = question.get("unit")
+    if type(unit) is not int or unit not in range(1, 6):
+        raise ValueError(f"Invalid unit number in question {key}")
+
+
 def check_content() -> tuple[int, int, int]:
     namespace: dict = {}
     catalog_path = APP / "content" / "catalog.py"
@@ -95,12 +106,7 @@ def check_content() -> tuple[int, int, int]:
     if len(keys) != len(set(keys)):
         raise ValueError("Duplicate question keys found")
     for question in questions:
-        choices = question.get("choices", [])
-        answer = question.get("answer")
-        if not choices or not isinstance(answer, int) or not 0 <= answer < len(choices):
-            raise ValueError(f"Invalid answer index or choices in question {question.get('key')}")
-        if question.get("unit") not in range(1, 6):
-            raise ValueError(f"Invalid unit number in question {question.get('key')}")
+        check_question(question)
     return len(units), len(topics), len(questions)
 
 
