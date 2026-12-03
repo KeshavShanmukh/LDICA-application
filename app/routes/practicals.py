@@ -23,11 +23,29 @@ DEFAULT_RUBRIC = [
 def _rubric_for(assignment):
     try:
         rubric = json.loads(assignment.rubric_json or "[]")
-        if isinstance(rubric, list) and rubric and all(
-            isinstance(row, dict) and row.get("key") and isinstance(row.get("max"), int)
-            and 1 <= row["max"] <= 20 for row in rubric
-        ):
-            return rubric
+        if isinstance(rubric, list) and rubric:
+            keys = set()
+            for row in rubric:
+                if not isinstance(row, dict):
+                    break
+                key = row.get("key")
+                label = row.get("label")
+                maximum = row.get("max")
+                if (
+                    not isinstance(key, str)
+                    or not key.strip()
+                    or key != key.strip()
+                    or key in keys
+                    or not isinstance(label, str)
+                    or not label.strip()
+                    or isinstance(maximum, bool)
+                    or not isinstance(maximum, int)
+                    or not 1 <= maximum <= 20
+                ):
+                    break
+                keys.add(key)
+            else:
+                return rubric
     except (ValueError, TypeError):
         pass
     return DEFAULT_RUBRIC
