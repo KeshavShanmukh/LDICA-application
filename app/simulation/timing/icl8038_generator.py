@@ -3,9 +3,12 @@ from __future__ import annotations
 import math
 
 def icl8038_frequency(ra: float, rb: float, c: float) -> float:
-    if ra <= 0 or rb <= 0 or c <= 0:
-        raise ValueError("Components must be positive")
-    return 0.33 / (ra * c)
+    if any(not math.isfinite(value) or value <= 0 for value in (ra, rb, c)):
+        raise ValueError("Components must be finite and positive")
+    timing_product = ra * c
+    if not math.isfinite(timing_product) or timing_product <= 0:
+        raise ValueError("ra and c produce an invalid timing product")
+    return 0.33 / timing_product
 
 def compute_icl8038_thd_sample_1(harmonics: list[float]) -> float:
     """Compute Total Harmonic Distortion for sine shaping network 1."""

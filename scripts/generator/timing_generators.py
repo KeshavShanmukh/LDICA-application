@@ -295,9 +295,12 @@ def generate_icl8038_code() -> str:
         "import math",
         "",
         "def icl8038_frequency(ra: float, rb: float, c: float) -> float:",
-        "    if ra <= 0 or rb <= 0 or c <= 0:",
-        '        raise ValueError("Components must be positive")',
-        "    return 0.33 / (ra * c)",
+        "    if any(not math.isfinite(value) or value <= 0 for value in (ra, rb, c)):",
+        '        raise ValueError("Components must be finite and positive")',
+        "    timing_product = ra * c",
+        "    if not math.isfinite(timing_product) or timing_product <= 0:",
+        '        raise ValueError("ra and c produce an invalid timing product")',
+        "    return 0.33 / timing_product",
     ]
     for k in range(1, 110):
         lines.extend([
