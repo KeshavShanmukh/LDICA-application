@@ -6,10 +6,19 @@ from app.simulation.converters.dac_specifications import calculate_dac_dnl_inl
 from app.simulation.converters.adc_sampling_theory import theoretical_snr_db, enob_from_sinad
 from app.simulation.converters.adc_flash import flash_adc_convert
 from app.simulation.converters.adc_sar import sar_adc_convert
+from app.simulation.converters.adc_decimation_filter import sinc_decimation_filter
 
 def test_snr_ideal_quantization():
     assert math.isclose(theoretical_snr_db(8), 49.92, rel_tol=1e-2)
     assert math.isclose(theoretical_snr_db(16), 98.08, rel_tol=1e-2)
+
+def test_sinc_decimation_filter_averages_each_chunk():
+    assert sinc_decimation_filter([0, 1, 1, 0], 2) == [0.5, 0.5]
+
+@pytest.mark.parametrize("factor", [0, -1, True, 1.5])
+def test_sinc_decimation_filter_rejects_invalid_factors(factor):
+    with pytest.raises(ValueError, match="decimation_factor_m must be a positive integer"):
+        sinc_decimation_filter([0, 1], factor)
 
 def test_flash_adc_conversion():
     code, therm = flash_adc_convert(2.5, 5.0, 3)
