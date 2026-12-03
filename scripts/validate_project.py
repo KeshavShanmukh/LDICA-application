@@ -20,7 +20,7 @@ TEMPLATES = APP / "templates"
 
 
 def check_python_files() -> list[Path]:
-    files = sorted([*APP.rglob("*.py"), *(ROOT / "scripts").glob("*.py"), *(ROOT / "tests").glob("*.py")])
+    files = sorted([*APP.rglob("*.py"), *(ROOT / "scripts").rglob("*.py"), *(ROOT / "tests").rglob("*.py")])
     for path in files:
         ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     return files
