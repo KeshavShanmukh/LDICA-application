@@ -20,7 +20,9 @@ class IC74194ShiftRegister:
             self.q = [self.q[1], self.q[2], self.q[3], sl_in]
         elif mode == 3:
             # Parallel Load
-            self.q = list(parallel_in[:4])
+            if len(parallel_in) != 4 or any(not isinstance(bit, int) or bit not in (0, 1) for bit in parallel_in):
+                raise ValueError("parallel_in must contain exactly four bits (0 or 1)")
+            self.q = list(parallel_in)
         return list(self.q)
 
 def test_universal_shift_sequence_1(operations: list[int]) -> list[int]:
