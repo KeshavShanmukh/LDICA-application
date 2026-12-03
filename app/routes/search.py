@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 import re
 
-from flask import Blueprint, current_app, render_template, request, jsonify
+from flask import Blueprint, current_app, render_template, request, jsonify, url_for
 from ..models import Topic
 from ..content.lesson_bank import lesson_detail
 
@@ -81,7 +81,8 @@ def search_content(query, unit=None, limit=30):
             results.append({"kind": "source PDF", "title": page["title"], "unit": None,
                             "summary": f"Source document · page {page['page']}",
                             "snippet": _snippet(page["text"], terms),
-                            "url": f"/static/source-pdfs/{page['filename']}#page={page['page']}",
+                            "url": url_for("static", filename="source-pdfs/" + page["filename"])
+                            + f"#page={page['page']}",
                             "page": page["page"], "score": score})
     results.sort(key=lambda item: (item["score"], item["kind"] == "lesson"), reverse=True)
     text_pages = [page for page in pdf_pages if page.get("has_text", bool(page["text"]))]
