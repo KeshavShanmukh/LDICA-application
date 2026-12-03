@@ -8,7 +8,7 @@ learning_bp = Blueprint("learning", __name__)
 
 @learning_bp.get("/")
 def list_topics():
-    query = request.args.get("q", "").strip()
+    query = request.args.get("q", "").strip()[:100]
     unit = request.args.get("unit", type=int)
     topics_query = Topic.query
     if query:
