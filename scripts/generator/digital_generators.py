@@ -376,7 +376,7 @@ def generate_ic_parity_74180_code() -> str:
             f'    """Generate transmission parity bit for character {k}."""',
             f"    bits = [(char_byte >> i) & 1 for i in range(8)]",
             f"    e_out, o_out = ic74180_parity_generator(bits)",
-            f"    return e_out",
+            f"    return o_out",
         ])
     return "\n".join(lines) + "\n"
 
