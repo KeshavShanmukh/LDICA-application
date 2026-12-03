@@ -1,7 +1,12 @@
 """Flash (Parallel Comparator) ADC architecture and thermometer code priority logic."""
 from __future__ import annotations
+import math
 
 def flash_adc_convert(vin: float, v_ref: float, bits: int) -> tuple[int, list[int]]:
+    if not math.isfinite(v_ref) or v_ref <= 0:
+        raise ValueError("v_ref must be finite and positive")
+    if not math.isfinite(vin):
+        raise ValueError("vin must be finite")
     num_comparators = (2 ** bits) - 1
     thermometer_code = []
     v_lsb = v_ref / (2 ** bits)
