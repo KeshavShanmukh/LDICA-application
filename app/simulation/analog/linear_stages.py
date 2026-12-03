@@ -13,8 +13,12 @@ def non_inverting_amplifier_gain(r1: float, r_feedback: float) -> float:
     return 1.0 + (r_feedback / r1)
 
 def summing_amplifier_output(inputs: list[tuple[float, float]], r_feedback: float) -> float:
+    if not math.isfinite(r_feedback) or r_feedback <= 0:
+        raise ValueError("r_feedback must be finite and positive")
     v_out = 0.0
     for v_in, r_in in inputs:
+        if not math.isfinite(r_in) or r_in <= 0:
+            raise ValueError("input resistances must be finite and positive")
         v_out -= (r_feedback / r_in) * v_in
     return v_out
 
