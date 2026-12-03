@@ -186,8 +186,11 @@ def create_revision_list(group_id):
 def create_challenge(group_id):
     group, _ = _member(group_id)
     title = request.form.get("title", "").strip()
-    unit_number = request.form.get("unit_number", type=int) or 0
-    question_count = request.form.get("question_count", type=int) or 5
+    try:
+        unit_number = int(request.form.get("unit_number", "0"))
+        question_count = int(request.form.get("question_count", "5"))
+    except (TypeError, ValueError):
+        unit_number = question_count = -1
     if not 3 <= len(title) <= 120 or unit_number not in range(0, 6) or question_count not in {5, 10, 15, 20}:
         flash("Choose a title, valid unit and a challenge length of 5, 10, 15 or 20 questions.", "warning")
     else:
