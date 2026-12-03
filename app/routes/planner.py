@@ -43,10 +43,14 @@ def build_schedule(topics, start, deadline, daily_minutes, days, pace, completed
         while duration > 0:
             part = min(duration, daily_minutes)
             if part < 15 and parts:
-                parts[-1] += part
-                break
+                remaining = part
+                transfer = min(15 - part, parts[-1] - 15)
+                parts[-1] -= transfer
+                part += transfer
+                duration -= remaining
+            else:
+                duration -= part
             parts.append(part)
-            duration -= part
         for part in parts:
             selected_day = next((d for d in eligible_days if day_remaining[d] >= part), None)
             if selected_day is None:
