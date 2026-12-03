@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 def r2r_ladder_dac_voltage(digital_bits: list[int], v_ref: float) -> float:
+    if any(not isinstance(bit, int) or bit not in (0, 1) for bit in digital_bits):
+        raise ValueError("digital_bits must contain only 0 or 1")
     n = len(digital_bits)
     fraction = 0.0
     for i, b in enumerate(digital_bits):
