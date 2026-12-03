@@ -9,6 +9,12 @@ def butterworth_sallen_key_lowpass(fc_hz: float, r_val: float) -> tuple[float, f
     return c1, c2
 
 def butterworth_transfer_magnitude(order: int, fc_hz: float, freq_hz: float) -> float:
+    if isinstance(order, bool) or not isinstance(order, int) or order < 1:
+        raise ValueError("Filter order must be a positive integer")
+    if not math.isfinite(fc_hz) or fc_hz <= 0:
+        raise ValueError("Cutoff frequency must be finite and greater than zero")
+    if not math.isfinite(freq_hz) or freq_hz < 0:
+        raise ValueError("Frequency must be finite and non-negative")
     ratio = freq_hz / fc_hz
     mag = 1.0 / math.sqrt(1.0 + ratio ** (2 * order))
     return mag
