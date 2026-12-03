@@ -15,6 +15,17 @@ class IC7490DecadeCounter:
         self.count = (self.count + 1) % 10
         return self.count
 
+class IC7493BinaryCounter:
+    def __init__(self):
+        self.count = 0
+
+    def clock_pulse(self, r0_1: int = 0, r0_2: int = 0) -> int:
+        if r0_1 and r0_2:
+            self.count = 0
+            return 0
+        self.count = (self.count + 1) & 0xF
+        return self.count
+
 def test_ripple_counter_modulus_1(pulses: int) -> int:
     """Compute 7490 modulus count at pulse count 1."""
     c = IC7490DecadeCounter()
