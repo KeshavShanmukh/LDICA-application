@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 def sar_adc_convert(vin: float, v_ref: float, bits: int) -> tuple[int, list[int]]:
+    if not isinstance(bits, int) or isinstance(bits, bool) or bits <= 0:
+        raise ValueError("bits must be a positive integer")
     current_estimate = 0
     v_lsb = v_ref / (2 ** bits)
     history = []
