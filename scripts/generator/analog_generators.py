@@ -169,7 +169,7 @@ def generate_matrix_utils_code() -> str:
         "    return res",
         "",
         "def vector_norm(v: list[float]) -> float:",
-        "    return math.sqrt(sum(x * x for x in v))",
+        "    return math.hypot(*v)",
     ]
     for idx in range(1, 140):
         lines.extend([
