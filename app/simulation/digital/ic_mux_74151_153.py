@@ -3,6 +3,14 @@ from __future__ import annotations
 
 def ic74151_mux(d_inputs: list[int], s0: int, s1: int, s2: int, strobe_n: int = 0) -> tuple[int, int]:
     # Returns (Y, W_n) complementary outputs
+    if len(d_inputs) != 8:
+        raise ValueError("74151 requires exactly eight data inputs")
+    if any(bit not in (0, 1) for bit in d_inputs):
+        raise ValueError("74151 data inputs must be binary")
+    if any(select not in (0, 1) for select in (s0, s1, s2)):
+        raise ValueError("74151 select inputs must be binary")
+    if strobe_n not in (0, 1):
+        raise ValueError("74151 strobe input must be binary")
     if strobe_n != 0:
         return 0, 1
     select = (s2 << 2) | (s1 << 1) | s0
@@ -10,6 +18,14 @@ def ic74151_mux(d_inputs: list[int], s0: int, s1: int, s2: int, strobe_n: int = 
     return val, 1 if val == 0 else 0
 
 def ic74153_dual_mux(d_inputs: list[int], s0: int, s1: int, strobe_n: int = 0) -> int:
+    if len(d_inputs) != 4:
+        raise ValueError("74153 requires exactly four data inputs")
+    if any(bit not in (0, 1) for bit in d_inputs):
+        raise ValueError("74153 data inputs must be binary")
+    if s0 not in (0, 1) or s1 not in (0, 1):
+        raise ValueError("74153 select inputs must be binary")
+    if strobe_n not in (0, 1):
+        raise ValueError("74153 strobe input must be binary")
     if strobe_n != 0:
         return 0
     select = (s1 << 1) | s0
