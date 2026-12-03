@@ -315,9 +315,17 @@ def generate_xr2206_code() -> str:
     lines = [
         '"""XR-2206 monolithic function generator with AM and FM modulation."""',
         "from __future__ import annotations",
+        "import math",
         "",
         "def xr2206_output_frequency(r_timing: float, c_timing: float) -> float:",
-        "    return 1.0 / (r_timing * c_timing)",
+        "    if not math.isfinite(r_timing) or r_timing <= 0:",
+        '        raise ValueError("r_timing must be finite and positive")',
+        "    if not math.isfinite(c_timing) or c_timing <= 0:",
+        '        raise ValueError("c_timing must be finite and positive")',
+        "    timing_product = r_timing * c_timing",
+        "    if not math.isfinite(timing_product) or timing_product <= 0:",
+        '        raise ValueError("Timing component product must be finite and positive")',
+        "    return 1.0 / timing_product",
     ]
     for idx in range(1, 110):
         lines.extend([
