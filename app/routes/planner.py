@@ -168,7 +168,8 @@ def calendar_export():
         flash("Create an active study plan before exporting a calendar.", "info")
         return redirect(url_for("planner.index"))
     def escape(value):
-        return str(value).replace("\\\\", "\\\\\\\\").replace(";", "\\\\;").replace(",", "\\\\,").replace("\\n", "\\\\n")
+        text = str(value).replace("\\", "\\\\").replace("\r\n", "\n").replace("\r", "\n")
+        return text.replace("\n", "\\n").replace(";", "\\;").replace(",", "\\,")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//LDICA Master Learning Hub//Study Plan//EN", "CALSCALE:GREGORIAN"]
     for task in plan.tasks:
         start = task.scheduled_date.strftime("%Y%m%d")
@@ -178,5 +179,5 @@ def calendar_export():
                       f"DESCRIPTION:{escape(f'Unit {task.topic.unit_number}; estimated {task.estimated_minutes} minutes. Open the LDICA learning hub to study this topic.')}",
                       "END:VEVENT"])
     lines.append("END:VCALENDAR")
-    return Response("\\r\\n".join(lines) + "\\r\\n", mimetype="text/calendar",
+    return Response("\r\n".join(lines) + "\r\n", mimetype="text/calendar",
                     headers={"Content-Disposition": "attachment; filename=ldica-study-plan.ics"})
