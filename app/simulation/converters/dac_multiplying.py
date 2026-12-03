@@ -2,6 +2,14 @@
 from __future__ import annotations
 
 def multiplying_dac_output(digital_code: int, max_code: int, vin_analog: float) -> float:
+    if not isinstance(max_code, int) or isinstance(max_code, bool) or max_code <= 0:
+        raise ValueError("max_code must be a positive integer")
+    if (
+        not isinstance(digital_code, int)
+        or isinstance(digital_code, bool)
+        or not 0 <= digital_code <= max_code
+    ):
+        raise ValueError("digital_code must be an integer between 0 and max_code")
     scale = digital_code / max_code
     return vin_analog * scale
 
