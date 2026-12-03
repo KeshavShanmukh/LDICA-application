@@ -23,6 +23,28 @@ class IC74194ShiftRegister:
             self.q = list(parallel_in[:4])
         return list(self.q)
 
+class IC74195ShiftRegister:
+    """4-bit parallel-access shift register with mode-select and active-low clear."""
+
+    def __init__(self):
+        self.q = [0, 0, 0, 0]
+
+    def clock_step(self, sh_ld_n: int, serial_in: int, parallel_in: list[int], clr_n: int = 1) -> list[int]:
+        if clr_n == 0:
+            self.q = [0, 0, 0, 0]
+            return list(self.q)
+        if sh_ld_n == 0:
+            if len(parallel_in) != 4:
+                raise ValueError("74195 parallel load requires exactly four inputs")
+            if any(bit not in (0, 1) for bit in parallel_in):
+                raise ValueError("74195 parallel inputs must be binary")
+            self.q = [int(bit) for bit in parallel_in]
+        else:
+            if serial_in not in (0, 1):
+                raise ValueError("74195 serial input must be binary")
+            self.q = [int(serial_in), self.q[0], self.q[1], self.q[2]]
+        return list(self.q)
+
 def test_universal_shift_sequence_1(operations: list[int]) -> list[int]:
     """Exercise 74194 mode transitions for sequence 1."""
     reg = IC74194ShiftRegister()
