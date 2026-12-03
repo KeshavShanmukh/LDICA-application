@@ -15,6 +15,10 @@ def _terms(query):
     return [word.lower() for word in re.findall(r"[A-Za-z0-9][A-Za-z0-9+./-]*", query) if len(word) > 1 and word.lower() not in STOP_WORDS]
 
 
+def _parse_unit_filter(value):
+    return int(value) if value in {"1", "2", "3", "4", "5"} else None
+
+
 def _snippet(text, terms, radius=190):
     clean = re.sub(r"\s+", " ", text or "").strip()
     lower = clean.lower()
@@ -101,7 +105,7 @@ def search_content(query, unit=None, limit=30):
 def index():
     query = request.args.get("q", "")[:120].strip()
     unit_value = request.args.get("unit", "").strip()
-    unit = int(unit_value) if unit_value.isdigit() and int(unit_value) in {1, 2, 3, 4, 5} else None
+    unit = _parse_unit_filter(unit_value)
     payload = search_content(query, unit) if query else {"results": [], "terms": [], "indexed_pdf_pages": 0, "pdf_page_count": 0, "unindexed_pdf_pages": 0, "pdfs_requiring_ocr": [], "pdf_search_available": False}
     return render_template("search/index.html", query=query, unit=unit, **payload)
 
@@ -110,6 +114,6 @@ def index():
 def api():
     query = request.args.get("q", "")[:120].strip()
     unit_value = request.args.get("unit", "").strip()
-    unit = int(unit_value) if unit_value.isdigit() and int(unit_value) in {1, 2, 3, 4, 5} else None
+    unit = _parse_unit_filter(unit_value)
     payload = search_content(query, unit) if query else {"results": [], "terms": [], "indexed_pdf_pages": 0, "pdf_page_count": 0, "unindexed_pdf_pages": 0, "pdfs_requiring_ocr": [], "pdf_search_available": False}
     return jsonify(payload)
