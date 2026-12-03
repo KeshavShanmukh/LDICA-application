@@ -80,6 +80,9 @@ def join_group():
 @login_required
 def detail(group_id):
     group, membership = _member(group_id)
+    transfer_candidates = [
+        member for member in group.members if member.user_id != current_user.id
+    ]
     posts = GroupDiscussionPost.query.filter_by(group_id=group.id, status="visible").order_by(desc(GroupDiscussionPost.created_at)).limit(100).all()
     announcements = GroupAnnouncement.query.filter_by(group_id=group.id).order_by(desc(GroupAnnouncement.created_at)).limit(30).all()
     shared_lists = SharedRevisionList.query.filter_by(group_id=group.id).order_by(desc(SharedRevisionList.created_at)).all()
@@ -88,7 +91,7 @@ def detail(group_id):
     return render_template("community/detail.html", group=group, membership=membership, posts=posts,
                            announcements=announcements, shared_lists=shared_lists, challenges=challenges,
                            member_count=member_count, topics=Topic.query.order_by(Topic.unit_number, Topic.title).all(),
-                           now=datetime.now(timezone.utc))
+                           transfer_candidates=transfer_candidates, now=datetime.now(timezone.utc))
 
 
 @community_bp.post("/<int:group_id>/leave")
@@ -102,6 +105,28 @@ def leave_group(group_id):
         db.session.commit()
         flash("You have left the study group.", "info")
         return redirect(url_for("community.index"))
+    return redirect(url_for("community.detail", group_id=group.id))
+
+
+@community_bp.post("/<int:group_id>/transfer")
+@login_required
+def transfer_ownership(group_id):
+    group, membership = _member(group_id)
+    if membership.role != "owner" or group.owner_id != current_user.id:
+        abort(403)
+    new_owner_id = request.form.get("new_owner_id", type=int)
+    if new_owner_id is None or new_owner_id == current_user.id:
+        abort(400)
+    new_owner = StudyGroupMember.query.filter_by(
+        group_id=group.id, user_id=new_owner_id
+    ).first()
+    if new_owner is None:
+        abort(400)
+    membership.role = "member"
+    new_owner.role = "owner"
+    group.owner_id = new_owner.user_id
+    db.session.commit()
+    flash("Study group ownership transferred.", "success")
     return redirect(url_for("community.detail", group_id=group.id))
 
 
