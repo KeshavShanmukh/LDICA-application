@@ -92,10 +92,11 @@ def generate_timer555_astable_code() -> str:
     lines = [
         '"""555 Astable Multivibrator oscillation parameters and duty cycle control."""',
         "from __future__ import annotations",
+        "import math",
         "",
         "def astable_timing_parameters(ra_ohm: float, rb_ohm: float, c_farad: float) -> dict[str, float]:",
-        "    if ra_ohm <= 0 or rb_ohm <= 0 or c_farad <= 0:",
-        '        raise ValueError("Components must be positive")',
+        "    if any(not math.isfinite(value) or value <= 0 for value in (ra_ohm, rb_ohm, c_farad)):",
+        '        raise ValueError("Components must be finite and positive")',
         "    t_high = 0.693 * (ra_ohm + rb_ohm) * c_farad",
         "    t_low = 0.693 * rb_ohm * c_farad",
         "    period = t_high + t_low",
