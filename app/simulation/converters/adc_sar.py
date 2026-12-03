@@ -1,7 +1,12 @@
 """Successive Approximation Register (SAR) ADC (ADC0804) binary search algorithm."""
 from __future__ import annotations
+import math
 
 def sar_adc_convert(vin: float, v_ref: float, bits: int) -> tuple[int, list[int]]:
+    if not math.isfinite(v_ref) or v_ref <= 0:
+        raise ValueError("v_ref must be finite and positive")
+    if not math.isfinite(vin):
+        raise ValueError("vin must be finite")
     current_estimate = 0
     v_lsb = v_ref / (2 ** bits)
     history = []
