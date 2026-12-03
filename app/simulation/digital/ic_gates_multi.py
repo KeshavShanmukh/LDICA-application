@@ -7,6 +7,9 @@ def ic7410_triple_3input_nand(a: int, b: int, c: int) -> int:
 def ic7420_dual_4input_nand(a: int, b: int, c: int, d: int) -> int:
     return 0 if (a and b and c and d) else 1
 
+def ic7427_triple_3input_nor(a: int, b: int, c: int) -> int:
+    return 0 if (a or b or c) else 1
+
 def ic7430_8input_nand(inputs: list[int]) -> int:
     return 0 if all(inputs[:8]) else 1
 
