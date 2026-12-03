@@ -1,6 +1,13 @@
 """74244 octal buffer and 74245 octal bus transceiver models with 3-state outputs."""
 from __future__ import annotations
 
+def ic74244_buffer(inputs: list[int], oe1_n: int = 0, oe2_n: int = 0) -> list[int | None]:
+    if len(inputs) != 8 or any(not isinstance(bit, int) or bit not in (0, 1) for bit in inputs):
+        raise ValueError("inputs must contain exactly eight binary values")
+    if oe1_n not in (0, 1) or oe2_n not in (0, 1):
+        raise ValueError("output enables must be binary values")
+    return [None if (oe1_n if index < 4 else oe2_n) else bit for index, bit in enumerate(inputs)]
+
 def ic74245_transceiver(data_a: int, data_b: int, dir_pin: int, oe_n: int = 0) -> tuple[int | None, int | None]:
     if oe_n != 0:
         return None, None  # Hi-Z high impedance
