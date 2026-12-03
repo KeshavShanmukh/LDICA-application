@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 def flash_adc_convert(vin: float, v_ref: float, bits: int) -> tuple[int, list[int]]:
+    if not isinstance(bits, int) or isinstance(bits, bool) or bits <= 0:
+        raise ValueError("bits must be a positive integer")
     num_comparators = (2 ** bits) - 1
     thermometer_code = []
     v_lsb = v_ref / (2 ** bits)
