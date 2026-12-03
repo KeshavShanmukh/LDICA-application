@@ -273,7 +273,8 @@ def learning_preferences():
             return redirect(url_for("mastery.learning_preferences"))
         reminder_style = request.form.get("reminder_style", "gentle")
         if reminder_style not in {"gentle", "focused", "minimal"}:
-            reminder_style = "gentle"
+            flash("Choose a valid study prompt style.", "error")
+            return redirect(url_for("mastery.learning_preferences"))
         preference.daily_goal_minutes = daily_goal
         preference.preferred_session_minutes = session_minutes
         preference.preferred_unit = preferred_unit
