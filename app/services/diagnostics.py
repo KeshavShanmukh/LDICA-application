@@ -1,4 +1,5 @@
 """Read-only diagnostics helpers shared by CLI checks and tests."""
+import tempfile
 from pathlib import Path
 from sqlalchemy import text
 
@@ -22,11 +23,24 @@ def database_check(engine):
 
 def writable_directory_check(path):
     target = Path(path)
+    probe_path = None
     try:
         target.mkdir(parents=True, exist_ok=True)
-        probe = target / ".ldica-write-check"
-        probe.write_text("ok", encoding="utf-8")
-        probe.unlink()
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            prefix=".ldica-write-check-",
+            dir=target,
+            delete=False,
+        ) as probe:
+            probe_path = Path(probe.name)
+            probe.write("ok")
+        probe_path.unlink()
         return {"name": "instance_directory", "status": "ok", "detail": "directory is writable"}
     except OSError:
+        if probe_path is not None:
+            try:
+                probe_path.unlink(missing_ok=True)
+            except OSError:
+                pass
         return {"name": "instance_directory", "status": "fail", "detail": "directory is not writable"}
