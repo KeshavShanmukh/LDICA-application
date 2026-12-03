@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 def binary_weighted_dac_output(digital_bits: list[int], v_ref: float, r_base: float, rf: float) -> float:
+    if any(not isinstance(bit, int) or bit not in (0, 1) for bit in digital_bits):
+        raise ValueError("digital_bits must contain only 0 or 1")
     n = len(digital_bits)
     current_sum = 0.0
     for i, bit in enumerate(digital_bits):
