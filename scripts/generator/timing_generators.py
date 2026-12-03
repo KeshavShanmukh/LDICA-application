@@ -231,8 +231,11 @@ def generate_pll565_filter_code() -> str:
         "",
         "def pll_capture_range(f_lock: float, c2_farad: float) -> float:",
         "    # f_C = +/- [ f_L / (2 * pi * 3.6e3 * C2) ]^(1/2)",
-        "    c2_safe = max(c2_farad, 1e-12)",
-        "    val = f_lock / (2.0 * math.pi * 3600.0 * c2_safe)",
+        "    if not math.isfinite(f_lock) or f_lock < 0:",
+        '        raise ValueError("f_lock must be finite and non-negative")',
+        "    if not math.isfinite(c2_farad) or c2_farad <= 0:",
+        '        raise ValueError("c2_farad must be finite and positive")',
+        "    val = f_lock / (2.0 * math.pi * 3600.0 * c2_farad)",
         "    return math.sqrt(val)",
     ]
     for idx in range(1, 120):
