@@ -6,6 +6,7 @@ from app.simulation.converters.dac_specifications import calculate_dac_dnl_inl
 from app.simulation.converters.adc_sampling_theory import theoretical_snr_db, enob_from_sinad
 from app.simulation.converters.adc_flash import flash_adc_convert
 from app.simulation.converters.adc_sar import sar_adc_convert
+from app.simulation.converters.adc_tracking_counter import TrackingADC
 
 def test_snr_ideal_quantization():
     assert math.isclose(theoretical_snr_db(8), 49.92, rel_tol=1e-2)
@@ -15,6 +16,47 @@ def test_flash_adc_conversion():
     code, therm = flash_adc_convert(2.5, 5.0, 3)
     assert 0 <= code <= 7
     assert len(therm) == 7
+
+@pytest.mark.parametrize(
+    ("bits", "error"),
+    [(0, ValueError), (-1, ValueError), (1.5, TypeError), (True, TypeError)],
+)
+def test_tracking_adc_rejects_invalid_resolution(bits, error):
+    with pytest.raises(error):
+        TrackingADC(bits, 5.0)
+
+@pytest.mark.parametrize(
+    ("v_ref", "error"),
+    [
+        (0.0, ValueError),
+        (-5.0, ValueError),
+        (float("nan"), ValueError),
+        (float("inf"), ValueError),
+        (True, TypeError),
+        ("5", TypeError),
+    ],
+)
+def test_tracking_adc_rejects_invalid_reference(v_ref, error):
+    with pytest.raises(error):
+        TrackingADC(8, v_ref)
+
+@pytest.mark.parametrize(
+    ("vin", "error"),
+    [
+        (float("nan"), ValueError),
+        (float("-inf"), ValueError),
+        (True, TypeError),
+        ("1.0", TypeError),
+    ],
+)
+def test_tracking_adc_rejects_invalid_input_voltage(vin, error):
+    with pytest.raises(error):
+        TrackingADC(8, 5.0).clock_step(vin)
+
+def test_tracking_adc_counts_one_lsb_per_clock_and_saturates():
+    adc = TrackingADC(2, 4.0)
+    assert [adc.clock_step(3.0) for _ in range(5)] == [1, 2, 3, 3, 3]
+    assert [adc.clock_step(0.0) for _ in range(4)] == [2, 1, 0, 0]
 
 def test_converter_linearity_scenario_1():
     """Verify SAR ADC binary search convergence and DNL bounds 1."""
