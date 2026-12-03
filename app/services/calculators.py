@@ -20,6 +20,16 @@ def _positive(name, value):
     return number
 
 
+def _whole_number(name, value):
+    try:
+        number = int(value)
+    except (TypeError, ValueError) as exc:
+        raise CalculatorInputError(f"{name} must be a whole number.") from exc
+    if isinstance(value, bool) or (not isinstance(value, str) and value != number):
+        raise CalculatorInputError(f"{name} must be a whole number.")
+    return number
+
+
 def inverting_gain(rf_ohms, rin_ohms, vin_volts=None):
     rf = _positive("Feedback resistance", rf_ohms)
     rin = _positive("Input resistance", rin_ohms)
@@ -76,10 +86,7 @@ def timer555_astable(ra_ohms, rb_ohms, capacitance_farads):
 
 
 def converter_resolution(bits, full_scale_volts):
-    try:
-        n = int(bits)
-    except (TypeError, ValueError) as exc:
-        raise CalculatorInputError("Bit resolution must be a whole number.") from exc
+    n = _whole_number("Bit resolution", bits)
     if n < 1 or n > 32:
         raise CalculatorInputError("Bit resolution must be between 1 and 32.")
     full_scale = _positive("Full-scale range", full_scale_volts)
@@ -90,11 +97,8 @@ def converter_resolution(bits, full_scale_volts):
 
 
 def memory_capacity(address_bits, word_bits):
-    try:
-        addresses = int(address_bits)
-        width = int(word_bits)
-    except (TypeError, ValueError) as exc:
-        raise CalculatorInputError("Address bits and word width must be whole numbers.") from exc
+    addresses = _whole_number("Address bits", address_bits)
+    width = _whole_number("Word width", word_bits)
     if not 1 <= addresses <= 32:
         raise CalculatorInputError("Address bits must be between 1 and 32.")
     if not 1 <= width <= 1024:
@@ -107,10 +111,7 @@ def memory_capacity(address_bits, word_bits):
 
 
 def flash_adc_comparators(bits):
-    try:
-        n = int(bits)
-    except (TypeError, ValueError) as exc:
-        raise CalculatorInputError("Bit resolution must be a whole number.") from exc
+    n = _whole_number("Bit resolution", bits)
     if not 1 <= n <= 16:
         raise CalculatorInputError("Flash ADC resolution must be between 1 and 16 bits for this tool.")
     return {"levels": 2 ** n, "comparators": 2 ** n - 1,
