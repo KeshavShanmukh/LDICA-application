@@ -252,11 +252,17 @@ def generate_pll_synth_code() -> str:
     lines = [
         '"""PLL frequency synthesis, clock multiplication, and fractional dividers."""',
         "from __future__ import annotations",
+        "import math",
         "",
         "def pll_frequency_multiplier(f_ref: float, divider_ratio_n: int) -> float:",
+        "    if not math.isfinite(f_ref) or f_ref <= 0:",
+        '        raise ValueError("f_ref must be finite and positive")',
         "    if divider_ratio_n <= 0:",
         '        raise ValueError("Divider ratio must be positive")',
-        "    return f_ref * divider_ratio_n",
+        "    synthesized_frequency = f_ref * divider_ratio_n",
+        "    if not math.isfinite(synthesized_frequency):",
+        '        raise ValueError("Synthesized frequency must be finite")',
+        "    return synthesized_frequency",
     ]
     for k in range(1, 110):
         lines.extend([
