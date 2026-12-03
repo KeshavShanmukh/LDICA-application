@@ -25,7 +25,10 @@ OPAMP_CATALOG: dict[str, OpAmpParameters] = {
 }
 
 def compute_gain_bandwidth_rolloff(model_name: str, frequency_hz: float) -> float:
-    param = OPAMP_CATALOG.get(model_name, OPAMP_CATALOG['LM741'])
+    try:
+        param = OPAMP_CATALOG[model_name]
+    except KeyError as exc:
+        raise ValueError(f"Unknown op-amp model: {model_name}") from exc
     f_dominant_pole = param.gbw_hz / param.open_loop_gain
     gain = param.open_loop_gain / math.sqrt(1.0 + (frequency_hz / f_dominant_pole) ** 2)
     return gain

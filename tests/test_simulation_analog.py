@@ -29,6 +29,10 @@ def test_instrumentation_gain():
     gain = instrumentation_amplifier_gain(50000.0, 1000.0, 10000.0, 10000.0)
     assert math.isclose(gain, 101.0, rel_tol=1e-4)
 
+def test_unknown_opamp_model_is_rejected():
+    with pytest.raises(ValueError, match="Unknown op-amp model: UNKNOWN"):
+        compute_gain_bandwidth_rolloff("UNKNOWN", 150.0)
+
 def test_analog_macromodel_verification_case_1():
     """Verify gain-bandwidth rolloff and linear stability for test case 1."""
     g = compute_gain_bandwidth_rolloff('LM741', 150.0)
