@@ -3,6 +3,11 @@ from __future__ import annotations
 import math
 
 def khn_filter_parameters(r: float, c: float, r1: float, r2: float) -> tuple[float, float]:
+    if any(
+        isinstance(value, bool) or not math.isfinite(value) or value <= 0
+        for value in (r, c, r1, r2)
+    ):
+        raise ValueError("Component values must be finite and positive.")
     omega_0 = 1.0 / (r * c)
     f0 = omega_0 / (2.0 * math.pi)
     q = (1.0 + r2 / r1) / 2.0
