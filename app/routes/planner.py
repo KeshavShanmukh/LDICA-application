@@ -89,6 +89,12 @@ def index():
                 errors.append("Choose a valid learning pace.")
             if (deadline - start).days > 366:
                 errors.append("Choose a deadline within the next year.")
+            if not errors:
+                cursor = start
+                while cursor <= deadline and cursor.weekday() not in days:
+                    cursor += timedelta(days=1)
+                if cursor > deadline:
+                    errors.append("Choose at least one available day between the start date and deadline.")
         except (ValueError, TypeError):
             errors.append("Enter valid start and deadline dates and a valid daily study time.")
         if not errors:
