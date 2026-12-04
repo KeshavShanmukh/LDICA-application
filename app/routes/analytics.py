@@ -13,6 +13,14 @@ from ..models import ConceptMastery, MasteryResponse, QuizAttempt, ReviewSchedul
 analytics_bp = Blueprint("analytics", __name__)
 
 
+def _spreadsheet_safe(value):
+    if isinstance(value, str):
+        first_non_space = value.lstrip(" \t\r\n")[:1]
+        if value.startswith(("\t", "\r", "\n")) or first_non_space in {"=", "+", "-", "@"}:
+            return "'" + value
+    return value
+
+
 def _aware(value):
     if value is not None and value.tzinfo is None:
         return value.replace(tzinfo=timezone.utc)
@@ -97,6 +105,7 @@ def export_csv():
     writer.writerow(["Concept", "Unit", "Attempts", "Accuracy percent", "Mastery percent", "Next review UTC"])
     for item in data["mastery"]:
         due = _aware(item.next_review_at).isoformat() if item.next_review_at else ""
-        writer.writerow([item.concept_title, item.unit_number, item.attempts, item.accuracy, round(item.mastery_score), due])
+        writer.writerow([_spreadsheet_safe(item.concept_title), item.unit_number, item.attempts,
+                         item.accuracy, round(item.mastery_score), due])
     return Response("\ufeff" + output.getvalue(), mimetype="text/csv; charset=utf-8",
                     headers={"Content-Disposition": "attachment; filename=ldica-learning-analytics.csv"})
