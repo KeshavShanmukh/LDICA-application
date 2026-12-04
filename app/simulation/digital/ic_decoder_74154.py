@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 def ic74154_decoder(a: int, b: int, c: int, d: int, g1_n: int = 0, g2_n: int = 0) -> list[int]:
+    if any(not isinstance(value, int) or value not in (0, 1) for value in (a, b, c, d)):
+        raise ValueError("74154 address inputs must be binary values")
+    if any(not isinstance(value, int) or value not in (0, 1) for value in (g1_n, g2_n)):
+        raise ValueError("74154 enable inputs must be binary values")
     if not (g1_n == 0 and g2_n == 0):
         return [1] * 16
     code = (d << 3) | (c << 2) | (b << 1) | a

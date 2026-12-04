@@ -7,12 +7,32 @@ from app.simulation.digital.ic_mux_74151_153 import ic74151_mux
 from app.simulation.digital.ic_adder_7483 import ic7483_4bit_adder
 from app.simulation.digital.ic_comparator_7485 import ic7485_comparator
 from app.simulation.digital.ic_alu_74181 import ic74181_alu
+from app.simulation.digital.ic_decoder_74154 import ic74154_decoder
 
 def test_7400_truth_table():
     assert ic7400_nand(0, 0) == 1
     assert ic7400_nand(0, 1) == 1
     assert ic7400_nand(1, 0) == 1
     assert ic7400_nand(1, 1) == 0
+
+def test_74154_decoder_selects_active_low_output_and_disables():
+    outputs = ic74154_decoder(1, 0, 1, 0)
+    assert outputs[5] == 0
+    assert sum(outputs) == 15
+    assert ic74154_decoder(1, 0, 1, 0, g1_n=1) == [1] * 16
+
+@pytest.mark.parametrize(
+    ("inputs", "message"),
+    [
+        ((2, 0, 0, 0), "address"),
+        ((0, 0, 0, "1"), "address"),
+        ((0, 0, 0, 0, -1), "enable"),
+        ((0, 0, 0, 0, 0, 2), "enable"),
+    ],
+)
+def test_74154_decoder_rejects_non_binary_inputs(inputs, message):
+    with pytest.raises(ValueError, match=message):
+        ic74154_decoder(*inputs)
 
 def test_74138_decoder_enabled():
     out_n = ic74138_decoder(1, 0, 0, g1=1, g2a_n=0, g2b_n=0)
