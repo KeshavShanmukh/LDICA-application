@@ -16,6 +16,28 @@ def test_flash_adc_conversion():
     assert 0 <= code <= 7
     assert len(therm) == 7
 
+def test_dac_dnl_inl_for_ideal_transfer():
+    dnl, inl, is_monotonic = calculate_dac_dnl_inl([0.0, 1.0, 2.0, 3.0], 3.0)
+
+    assert dnl == [0.0, 0.0, 0.0, 0.0]
+    assert inl == [0.0, 0.0, 0.0, 0.0]
+    assert is_monotonic
+
+@pytest.mark.parametrize("voltages", [[], [0.0]])
+def test_dac_dnl_inl_requires_at_least_two_codes(voltages):
+    with pytest.raises(ValueError, match="at least two values"):
+        calculate_dac_dnl_inl(voltages, 1.0)
+
+@pytest.mark.parametrize("v_fs", [0.0, -1.0, math.nan, math.inf])
+def test_dac_dnl_inl_requires_finite_positive_full_scale(v_fs):
+    with pytest.raises(ValueError, match="v_fs must be finite and positive"):
+        calculate_dac_dnl_inl([0.0, 1.0], v_fs)
+
+@pytest.mark.parametrize("voltages", [[0.0, math.nan], [0.0, math.inf]])
+def test_dac_dnl_inl_rejects_non_finite_measurements(voltages):
+    with pytest.raises(ValueError, match="actual_voltages must contain only finite values"):
+        calculate_dac_dnl_inl(voltages, 1.0)
+
 def test_converter_linearity_scenario_1():
     """Verify SAR ADC binary search convergence and DNL bounds 1."""
     code, hist = sar_adc_convert(0.2, 5.0, 8)
