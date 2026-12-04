@@ -1,7 +1,15 @@
 """DAC static specifications: DNL, INL, monotonicity, offset, and gain error."""
 from __future__ import annotations
+import math
 
 def calculate_dac_dnl_inl(actual_voltages: list[float], v_fs: float) -> tuple[list[float], list[float], bool]:
+    if len(actual_voltages) < 2:
+        raise ValueError("actual_voltages must contain at least two codes")
+    if not math.isfinite(v_fs) or v_fs <= 0:
+        raise ValueError("v_fs must be a positive finite number")
+    if not all(math.isfinite(voltage) for voltage in actual_voltages):
+        raise ValueError("actual_voltages must contain only finite values")
+
     num_codes = len(actual_voltages)
     v_lsb = v_fs / (num_codes - 1)
     dnl = [0.0]
